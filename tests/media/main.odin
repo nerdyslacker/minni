@@ -1,5 +1,6 @@
 package main
 
+import "core:c"
 import "core:fmt"
 import "core:os"
 import "core:strings"
@@ -35,7 +36,7 @@ write_fixture :: proc(path, mime_type: string, width, height: int) -> bool {
 	cpath, path_err := strings.clone_to_cstring(path, context.temp_allocator)
 	if path_err != nil do return false
 	if mime_type == "image/png" {
-		return stbi.write_png(cpath, i32(width), i32(height), 4, raw_data(pixels), i32(width * 4)) != 0
+		return stbi.write_png(cpath, i32(width), i32(height), 4, raw_data(pixels), c.ptrdiff_t(width * 4)) != 0
 	}
 	return stbi.write_jpg(cpath, i32(width), i32(height), 4, raw_data(pixels), 90) != 0
 }

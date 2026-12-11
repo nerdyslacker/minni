@@ -165,8 +165,8 @@ ensure_thumbnail :: proc(cache_dir, key: string, data: []byte, mime_type: string
 	resized := make([]byte, output_width * output_height * 4)
 	defer delete(resized)
 	if stbi.resize_uint8_srgb(
-		pixels, width, height, 0, raw_data(resized), c.int(output_width), c.int(output_height), 0, 4, 3, 0,
-	) == 0 {
+		pixels, i64(width), i64(height), 0, raw_data(resized), i64(output_width), i64(output_height), 0, .RGBA,
+	) == nil {
 		delete(reference)
 		delete(path)
 		return {}, .Invalid
@@ -186,7 +186,7 @@ ensure_thumbnail :: proc(cache_dir, key: string, data: []byte, mime_type: string
 		delete(temporary)
 	}
 	cpath, alloc_err := strings.clone_to_cstring(temporary, context.temp_allocator)
-	if alloc_err != nil || stbi.write_png(cpath, c.int(output_width), c.int(output_height), 4, raw_data(resized), c.int(output_width * 4)) == 0 ||
+	if alloc_err != nil || stbi.write_png(cpath, c.int(output_width), c.int(output_height), 4, raw_data(resized), c.ptrdiff_t(output_width * 4)) == 0 ||
 		os.chmod(temporary, os.perm(0o600)) != nil {
 		delete(reference)
 		delete(path)
